@@ -127,7 +127,6 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
             ),
             pw.SizedBox(height: 20),
-
             pw.Container(
               padding: const pw.EdgeInsets.all(10),
               decoration: pw.BoxDecoration(border: pw.Border.all()),
@@ -165,7 +164,6 @@ class _ReportScreenState extends State<ReportScreen> {
               ),
             ),
             pw.SizedBox(height: 20),
-
             pw.TableHelper.fromTextArray(
               headers: ['Tgl', 'Ket', 'Wallet', 'Masuk', 'Keluar'],
               data: tableData,
@@ -173,7 +171,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 fontWeight: pw.FontWeight.bold,
                 color: PdfColors.white,
               ),
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.teal),
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.black),
               rowDecoration: const pw.BoxDecoration(
                 border: pw.Border(
                   bottom: pw.BorderSide(width: 0.5, color: PdfColors.grey300),
@@ -185,7 +183,6 @@ class _ReportScreenState extends State<ReportScreen> {
                 4: pw.Alignment.centerRight,
               },
             ),
-
             pw.SizedBox(height: 10),
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.end,
@@ -232,14 +229,21 @@ class _ReportScreenState extends State<ReportScreen> {
     }
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF2F2F7),
       appBar: AppBar(
-        title: const Text("Laporan & Export"),
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
+        title: const Text(
+          "Laporan & Export",
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFFF2F2F7),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
         actions: [
-          // Tombol PDF di AppBar
           IconButton(
-            icon: const Icon(Icons.picture_as_pdf),
+            icon: const Icon(Icons.picture_as_pdf, color: Colors.black),
             tooltip: "Download PDF",
             onPressed: filteredList.isEmpty
                 ? null
@@ -249,12 +253,17 @@ class _ReportScreenState extends State<ReportScreen> {
       ),
       body: Column(
         children: [
+          // Filter Period
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             color: Colors.white,
             child: Row(
               children: [
-                const Icon(Icons.calendar_today, color: Colors.teal),
+                const Icon(
+                  Icons.calendar_today_rounded,
+                  color: Colors.black54,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 const Text(
                   "Periode:",
@@ -265,13 +274,14 @@ class _ReportScreenState extends State<ReportScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _selectedFilter,
                         isExpanded: true,
+                        icon: const Icon(Icons.keyboard_arrow_down),
                         items: _filterOptions.map((String value) {
                           return DropdownMenuItem<String>(
                             value: value,
@@ -291,115 +301,236 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
           ),
 
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildSummaryCard("Masuk", totalIn, Colors.green),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildSummaryCard("Keluar", totalOut, Colors.red),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.teal.shade50,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.teal.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  "Selisih (Bersih)",
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  formatRupiah(totalIn - totalOut),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: (totalIn - totalOut) >= 0 ? Colors.teal : Colors.red,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const Divider(height: 30),
-
           Expanded(
-            child: filteredList.isEmpty
-                ? const Center(child: Text("Tidak ada data pada periode ini."))
-                : ListView.builder(
-                    itemCount: filteredList.length,
-                    itemBuilder: (context, index) {
-                      final tx = filteredList[index];
-                      final cat = provider.categories.firstWhere(
-                        (c) => c.id == tx.categoryId,
-                      );
-                      final wallet = provider.wallets.firstWhere(
-                        (w) => w.id == tx.walletId,
-                        orElse: () => WalletModel(name: 'Unknown'),
-                      );
-
-                      return ListTile(
-                        dense: true,
-                        leading: Text(
-                          DateFormat('dd/MM').format(DateTime.parse(tx.date)),
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  // Summary Cards
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildSummaryCard(
+                          "Pemasukan",
+                          totalIn,
+                          Colors.green,
+                          Icons.arrow_downward_rounded,
                         ),
-                        title: Text(
-                          tx.description.isEmpty ? cat.name : tx.description,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildSummaryCard(
+                          "Pengeluaran",
+                          totalOut,
+                          Colors.redAccent,
+                          Icons.arrow_upward_rounded,
                         ),
-                        subtitle: Text(
-                          "${cat.name} • ${wallet.name}",
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        trailing: Text(
-                          formatRupiah(tx.amount),
-                          style: TextStyle(
-                            color: cat.type == 1 ? Colors.green : Colors.red,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      );
-                    },
+                      ),
+                    ],
                   ),
+
+                  const SizedBox(height: 12),
+
+                  // Net Summary
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.02),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Selisih (Bersih)",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        Text(
+                          formatRupiah(totalIn - totalOut),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18,
+                            color: (totalIn - totalOut) >= 0
+                                ? Colors.black
+                                : Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Transaction List Header
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Rincian Transaksi",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  filteredList.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 40),
+                          child: Text(
+                            "Tidak ada data pada periode ini.",
+                            style: TextStyle(color: Colors.grey[500]),
+                          ),
+                        )
+                      : Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.02),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ListView.separated(
+                            physics: const NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: filteredList.length,
+                            separatorBuilder: (context, index) =>
+                                const Divider(height: 1, indent: 60),
+                            itemBuilder: (context, index) {
+                              final tx = filteredList[index];
+                              final cat = provider.categories.firstWhere(
+                                (c) => c.id == tx.categoryId,
+                                orElse: () => CategoryModel(name: '?', type: 0),
+                              );
+                              final wallet = provider.wallets.firstWhere(
+                                (w) => w.id == tx.walletId,
+                                orElse: () => WalletModel(name: 'Unknown'),
+                              );
+
+                              return ListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                leading: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[100],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    DateFormat(
+                                      'dd\nMM',
+                                    ).format(DateTime.parse(tx.date)),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.grey,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                                title: Text(
+                                  tx.description.isEmpty
+                                      ? cat.name
+                                      : tx.description,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  "${cat.name} • ${wallet.name}",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                trailing: Text(
+                                  formatRupiah(tx.amount),
+                                  style: TextStyle(
+                                    color: cat.type == 1
+                                        ? Colors.green
+                                        : Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryCard(String title, double value, Color color) {
+  Widget _buildSummaryCard(
+    String title,
+    double value,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 16),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
           Text(
             formatRupiah(value),
             style: TextStyle(

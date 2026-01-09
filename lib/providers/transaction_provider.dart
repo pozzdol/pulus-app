@@ -160,4 +160,9 @@ class TransactionProvider with ChangeNotifier {
     }
     return data;
   }
+
+  Future<void> updateTransaction(TransactionModel transaction) async {
+    await DatabaseHelper().updateTransaction(transaction.toMap());
+    await _fetchTransactions();
+  }
 }
