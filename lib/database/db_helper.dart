@@ -107,4 +107,15 @@ class DatabaseHelper {
     Database db = await database;
     return await db.delete('wallets', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<int> updateTransaction(Map<String, dynamic> row) async {
+    Database db = await database;
+    int id = row['id'];
+    return await db.update(
+      'transactions',
+      row,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }
